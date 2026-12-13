@@ -1,0 +1,336 @@
+---
+title: "Predicting Post-PCI Minimal Stent Diameter"
+author: "Devi Kamakshi"
+date: "December 13, 2026"
+format:
+  pdf:
+    documentclass: article
+    geometry: margin=1in
+    number-sections: true
+    fig-pos: H
+header-includes:
+  - \usepackage{setspace}
+  - \onehalfspacing
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Abstract {.unnumbered}
+
+This project examines which patient, lesion, and procedural characteristics are associated with post-PCI minimal stent diameter. The data came from a publicly available [Dryad dataset](https://doi.org/10.5061/dryad.8pk0p2p1v) containing information on patients who underwent percutaneous coronary intervention. The response variable was minimal stent diameter after PCI, and the candidate predictors were age, pre-PCI percent stenosis, pre-PCI stenotic flow reserve, lesion length, proximal stent diameter, distal stent diameter, and stent length.
+
+A multiple linear regression model was first fitted using all candidate predictors. Regression diagnostic plots were used to examine linearity, constant variance, and approximate normality of the residuals. Cook's distance was used to identify influential observations, and variance inflation factors were used to examine multicollinearity. LASSO regression with ten-fold cross-validation was then used for variable selection and model comparison.
+
+One observation had a highly unusual minimal stent diameter of 0.04 mm and strongly influenced the initial model. After examining this observation, the model was refitted without it as a sensitivity analysis. LASSO selected proximal stent diameter and distal stent diameter as the two most useful predictors. The reduced model had a lower AIC and better cross-validation performance than the full model. Its cross-validated RMSE was 0.181 mm, its MAE was 0.144 mm, and its average cross-validated $R^2$ was 0.790. These results suggest that stent dimensions, especially distal stent diameter, are important predictors of post-PCI minimal stent diameter in this dataset.
+
+# Introduction
+
+Percutaneous coronary intervention (PCI) is used to open narrowed or blocked coronary arteries. During PCI, a balloon is used to widen the affected area, and a stent is placed inside the artery to help keep it open. One important measurement after the procedure is the minimal stent diameter, which is the narrowest diameter within the stented segment.
+
+A smaller post-PCI minimal stent diameter may indicate that the stent did not expand adequately. Inadequate stent expansion may be associated with complications such as restenosis or stent thrombosis. For this reason, it is useful to examine which patient, lesion, and procedural characteristics are related to the final stent diameter.
+
+Although the dataset contains several patient and lesion characteristics, it is not immediately clear which variables provide the most useful information for predicting the final minimal stent diameter. In particular, it is useful to determine whether general patient and lesion characteristics add predictive information beyond the dimensions of the implanted stent.
+
+The research question for this project is:
+
+> To what extent can patient characteristics, pre-PCI lesion characteristics, and procedural factors predict post-PCI minimal stent diameter?
+
+To answer this question, I fitted a full multiple linear regression model, examined its assumptions and influential observations, and used LASSO regression to select a simpler model. The full and reduced models were compared using AIC and ten-fold cross-validation. The main finding was that proximal and distal stent diameter were the most useful predictors of minimal stent diameter. The remainder of the paper describes the data, methods, results, limitations, and possible extensions of the analysis.
+
+# Data
+
+The data were obtained from the publicly available [Dryad dataset](https://doi.org/10.5061/dryad.8pk0p2p1v). The dataset contained 244 patient records and 58 variables, with each record representing one patient.
+
+The response variable was post-PCI minimal stent diameter, measured in millimeters. The candidate predictors were age, percent stenosis before PCI, stenotic flow reserve before PCI, lesion length, proximal stent diameter, distal stent diameter, and stent length.
+
+The data were imported into R using `readxl`. Variable names were cleaned using `janitor`. Some values were recorded as the text value ``NA.'' These values were converted to missing values before the analysis.
+
+The response variable had 150 missing values, leaving 94 patients with a recorded minimal stent diameter. After removing observations with missing values in any of the selected variables, 84 complete observations remained. Observation 68 was later excluded from the sensitivity analysis because it had an unusually small response value and a large Cook's distance. Therefore, the final reduced model used 83 observations.
+
+No additional data sources were used because the selected Dryad dataset contained the patient, lesion, and stent measurements needed to answer the research question.
+
+| Sample | Number of observations |
+|:--|--:|
+| All records in the dataset | 244 |
+| Records with a recorded minimal stent diameter | 94 |
+| Complete cases for the initial model | 84 |
+| Final analysis after excluding observation 68 | 83 |
+
+: Number of observations used during the analysis
+
+| Variable | Number missing |
+|:--|--:|
+| Lesion length | 151 |
+| Proximal stent diameter | 150 |
+| Distal stent diameter | 150 |
+| Minimal stent diameter | 150 |
+| Stent length | 150 |
+| Percent stenosis | 144 |
+| Pre-PCI stenotic flow reserve | 142 |
+| Age | 0 |
+
+: Missing values in the selected model variables
+
+The distribution of observed post-PCI minimal stent diameter was concentrated mainly between approximately 1.5 and 2.8 millimeters. A smaller number of observations had values close to 1.0 millimeter or above 3.0 millimeters.
+
+| Variable | Description |
+|:--|:--|
+| Minimal stent diameter | Post-PCI minimal diameter in millimeters |
+| Age | Patient age |
+| Percent stenosis | Percent stenosis before PCI |
+| Pre-PCI stenotic flow reserve | Flow reserve before PCI |
+| Lesion length | Length of the treated lesion |
+| Proximal stent diameter | Stent diameter at the proximal end |
+| Distal stent diameter | Stent diameter at the distal end |
+| Stent length | Total length of the implanted stent |
+
+: Variables used in the regression analysis
+
+Because the data represent a specific patient group rather than a random sample of all PCI patients, the results may not generalize to every patient who undergoes PCI. In addition, the dataset contains substantial missingness in several post-PCI variables. The complete-case analysis therefore represents patients with sufficiently complete records rather than all patients in the original dataset.
+
+# Methods
+
+All analyses were performed in [R](https://www.r-project.org/). The main packages used were `readxl` for importing the Excel file, `dplyr` and `ggplot2` from `tidyverse` for data preparation and visualization, `car` for VIF calculations, `glmnet` for LASSO regression, `rsample` for cross-validation, and `broom` for organizing model results. The LASSO procedure follows the regularization approach described by Friedman, Hastie, and Tibshirani (2010), and the regression diagnostics follow the approach described by Fox and Weisberg (2019).
+
+## Multiple Linear Regression Model
+
+The initial analysis used a multiple linear regression model containing all seven candidate predictors. Let $Y_i$ denote the minimal stent diameter for patient $i$. The model was
+
+$$
+\begin{aligned}
+Y_i =\;& \beta_0
++ \beta_1\text{Age}_i
++ \beta_2\text{Stenosis}_i
++ \beta_3\text{FlowReserve}_i \\
+&+ \beta_4\text{LesionLength}_i
++ \beta_5\text{ProximalDiameter}_i \\
+&+ \beta_6\text{DistalDiameter}_i
++ \beta_7\text{StentLength}_i
++ \epsilon_i.
+\end{aligned}
+$$
+
+Here, $Y_i$ is the minimal stent diameter for patient $i$, $\beta_0$ is the intercept, $\beta_1,\ldots,\beta_7$ are regression coefficients, and $\epsilon_i$ is the error term. Each coefficient describes the expected change in minimal stent diameter associated with a one-unit increase in the corresponding predictor, while holding the other predictors constant.
+
+## Hypotheses and Statistical Tests
+
+For each predictor, the null hypothesis was
+
+$$H_0: \beta_j=0,$$
+
+against the two-sided alternative
+
+$$H_A: \beta_j\neq 0.$$
+
+The individual hypotheses were evaluated using the usual $t$-tests from the linear regression model. The overall usefulness of the regression model was evaluated using the $F$-test. This test examined whether all of the slope coefficients were simultaneously equal to zero.
+
+The analysis used a significance level of 0.05. These tests describe associations and should not be interpreted as evidence of causal effects.
+
+## Regression Diagnostics and Influential Observations
+
+The regression assumptions were examined using standard diagnostic plots. The residuals-versus-fitted plot was used to examine whether a linear relationship was reasonable. The Q-Q plot was used to assess whether the residuals were approximately normally distributed. The scale-location plot was used to examine whether the residual variance was reasonably constant. The residuals-versus-leverage plot was used to identify observations that combined unusual predictor values with large residuals.
+
+![Diagnostic plots for the initial full regression model. Observation 68 has a particularly large negative residual, and the Q-Q and leverage plots indicate that it may strongly affect the fitted model.](03_initial_full_model_diagnostics.png){#fig-initial-diagnostics fig-cap="Diagnostic plots for the initial full regression model." width=100%}
+
+Cook's distance was used to measure how strongly individual observations affected the fitted regression model. Observation 68 had the largest Cook's distance. Its reported minimal stent diameter was 0.04 mm, while its proximal and distal stent diameters were 3.66 mm and 2.65 mm.
+
+![Cook's distance for the initial full model. The dashed line represents the reference value $4/n$. Observation 68 has the largest Cook's distance and is substantially more influential than the other observations.](09_cooks_distance.png){#fig-cooks fig-cap="Cook's distance for the initial full model." width=90%}
+
+Since the response value for observation 68 was highly unusual compared with the other observations, a sensitivity analysis was performed by refitting the model without it. The value should be checked against the original data file before making a final decision about its exclusion.
+
+## Multicollinearity
+
+Variance inflation factors (VIFs) were used to examine multicollinearity. VIF measures how much the variability of a coefficient is increased because its predictor is related to the other predictors. Values close to one indicate little multicollinearity, while larger values indicate that predictors may contain overlapping information.
+
+## LASSO Variable Selection
+
+LASSO regression was used to determine whether a simpler model could provide similar predictive performance. LASSO estimates the coefficients by minimizing the residual sum of squares together with an $L_1$ penalty:
+
+$$
+\sum_{i=1}^{n}(y_i-\widehat{y}_i)^2
++
+\lambda\sum_{j=1}^{p}|\beta_j|.
+$$
+
+The penalty shrinks coefficients toward zero and can set some coefficients exactly equal to zero. Ten-fold cross-validation was used to select the penalty parameter. Both $\lambda_{\min}$, which produced the smallest cross-validation error, and $\lambda_{1se}$, which favored a simpler model, were examined.
+
+![Ten-fold cross-validation error for the LASSO model. The vertical dashed lines show the penalty values selected by the minimum-error rule and the one-standard-error rule. Both choices selected proximal and distal stent diameter.](05_lasso_cross_validation.png){#fig-lasso fig-cap="Ten-fold cross-validation error for the LASSO model." width=90%}
+
+After LASSO selected the predictors, an ordinary least squares model was fitted using those predictors. This allowed the final coefficients to be interpreted using standard regression output.
+
+## Model Evaluation and Prediction Intervals
+
+The full and reduced models were compared using adjusted $R^2$, residual standard error, and AIC. Predictive performance was evaluated using ten-fold cross-validation.
+
+The root mean squared error was calculated as
+
+$$
+RMSE =
+\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\widehat{y}_i)^2}.
+$$
+
+The mean absolute error was calculated as
+
+$$
+MAE =
+\frac{1}{n}\sum_{i=1}^{n}|y_i-\widehat{y}_i|.
+$$
+
+The cross-validated $R^2$ was calculated as
+
+$$
+R^2 =
+1-
+\frac{\sum_{i=1}^{n}(y_i-\widehat{y}_i)^2}
+{\sum_{i=1}^{n}(y_i-\bar{y})^2}.
+$$
+
+Lower RMSE and MAE indicate better prediction, while a higher $R^2$ indicates that the model explains more of the variation in the response.
+
+For the final model, 95\% prediction intervals were also calculated for the observations in the final analysis dataset. These intervals account for both uncertainty in the estimated regression line and the remaining variation around the regression line.
+
+# Results
+
+## Descriptive Patterns
+
+The candidate variables contained a substantial amount of missing information. In particular, 150 observations were missing the response variable, minimal stent diameter. The post-PCI stent measurements also had 150 missing values, while lesion length had 151 missing values. After complete-case analysis, 84 observations remained.
+
+The distribution of minimal stent diameter was concentrated mostly between approximately 1.5 and 2.8 mm. A smaller number of observations had values close to 1.0 mm or above 3.0 mm.
+
+The scatterplots showed positive relationships between minimal stent diameter and both proximal and distal stent diameter.
+
+![Relationships between post-PCI minimal stent diameter and proximal and distal stent diameter. The fitted lines show positive associations for both predictors, with a stronger relationship for distal stent diameter.](02_stent_diameter_relationships.png){#fig-relationships fig-cap="Relationships between post-PCI minimal stent diameter and proximal and distal stent diameter." width=95%}
+
+## Initial Full Model
+
+The initial full model was fitted using 84 complete observations. It had an $R^2$ of 0.7194 and an adjusted $R^2$ of 0.6936. The residual standard error was 0.3155 mm.
+
+Among the predictors, distal stent diameter was statistically significant. Its estimated coefficient was 0.7483, with a p-value less than $2\times10^{-16}$. The other predictors were not statistically significant at the 5\% level in this initial model.
+
+The diagnostic plots showed that most observations were reasonably scattered around zero. However, observation 68 had a very large negative residual and the largest Cook's distance. The value of 0.04 mm was also unusually small compared with the other minimal stent diameter measurements.
+
+## Sensitivity Analysis
+
+The full model was refitted after excluding observation 68. This model used 83 observations. The $R^2$ increased to 0.8867, and the adjusted $R^2$ increased to 0.8761. The residual standard error decreased to 0.1833 mm.
+
+After excluding observation 68, proximal stent diameter and distal stent diameter were both statistically significant. The estimated coefficient for proximal stent diameter was 0.1776, with a p-value of 0.00017. The estimated coefficient for distal stent diameter was 0.6975, with a p-value less than $2\times10^{-16}$.
+
+## Final Model Diagnostics
+
+The diagnostic plots for the final reduced model showed that the residuals were generally scattered around zero. There was no strong curvature or funnel-shaped pattern. This supported the use of a linear model with approximately constant variance.
+
+The Q-Q plot showed some deviations in the tails, particularly for a few observations with relatively large residuals. However, most of the residuals followed the diagonal reasonably well. The residual-versus-leverage plot also showed a few observations that deserved attention, but none had the same level of influence as observation 68 in the initial model.
+
+![Diagnostic plots for the final reduced regression model. The residuals are generally centered around zero, the spread is reasonably stable, and most points follow the Q-Q reference line. A few observations still show deviations in the tails.](04_final_full_model_diagnostics.png){#fig-final-diagnostics fig-cap="Diagnostic plots for the final reduced regression model." width=100%}
+
+Overall, the linearity, constant-variance, and approximate-normality assumptions appeared reasonably acceptable for the final model.
+
+## LASSO Variable Selection
+
+LASSO selected proximal stent diameter and distal stent diameter at both $\lambda_{\min}$ and $\lambda_{1se}$. The coefficients for age, percent stenosis, pre-PCI stenotic flow reserve, lesion length, and stent length were shrunk to zero.
+
+The fact that both penalty choices selected the same two predictors provided consistent evidence that proximal and distal stent diameter were the most useful predictors among the variables considered.
+
+## Final Reduced Model
+
+The final reduced model was fitted using proximal stent diameter and distal stent diameter. The estimated model was
+
+$$
+\widehat{\text{Minimal Stent Diameter}}
+=
+-0.1099
++
+0.1779(\text{Proximal Stent Diameter})
++
+0.6940(\text{Distal Stent Diameter}).
+$$
+
+| Predictor | Estimate | Std. Error | $t$-value | $p$-value |
+|:--|--:|--:|--:|--:|
+| Intercept | -0.1099 | 0.1151 | -0.955 | 0.3425 |
+| Proximal stent diameter | 0.1779 | 0.0437 | 4.071 | 0.000109 |
+| Distal stent diameter | 0.6940 | 0.0385 | 18.035 | $<2\times10^{-16}$ |
+
+: Coefficient estimates for the final reduced model
+
+Holding distal stent diameter constant, a one millimeter increase in proximal stent diameter was associated with an estimated 0.178 millimeter increase in minimal stent diameter.
+
+Holding proximal stent diameter constant, a one millimeter increase in distal stent diameter was associated with an estimated 0.694 millimeter increase in minimal stent diameter.
+
+The reduced model explained 88.3\% of the variation in minimal stent diameter, with an adjusted $R^2$ of 0.8804. The residual standard error was 0.1801 mm. The overall $F$-test was statistically significant, with an $F$-statistic of 302.7 and a p-value less than $2.2\times10^{-16}$.
+
+The VIF for both predictors was 1.43, indicating that multicollinearity was not a concern in the final model.
+
+
+## Comparison of the Models
+
+The reduced model had a lower AIC than the full model. The AIC was -44.04 for the reduced model and -36.49 for the full model. Since a smaller AIC indicates a better balance between model fit and model complexity, the reduced model was preferred.
+
+The models were also compared using ten-fold cross-validation.
+
+| Model | RMSE | MAE | $R^2$ |
+|:--|--:|--:|--:|
+| Full model | 0.194 | 0.155 | 0.761 |
+| Reduced model | 0.181 | 0.144 | 0.790 |
+
+: Ten-fold cross-validation results
+
+The reduced model performed better on all three cross-validation measures. It had a lower RMSE and MAE and a higher cross-validated $R^2$. Therefore, the simpler model not only used fewer predictors but also performed better when predicting observations not used to fit each model.
+
+![Observed versus fitted post-PCI minimal stent diameter from the final reduced model. The dashed line represents perfect agreement between observed and fitted values.](07_observed_vs_fitted.png){#fig-fitted fig-cap="Observed versus fitted post-PCI minimal stent diameter from the final reduced model." width=85%}
+
+![Cross-validated predictions from the full and reduced models. Points closer to the dashed 45-degree line indicate more accurate predictions.](08_cross_validated_predictions.png){#fig-crossvalidation fig-cap="Cross-validated predictions from the full and reduced models." width=90%}
+
+## Prediction Intervals
+
+Prediction intervals were calculated for the final reduced model to show the uncertainty associated with predicting an individual minimal stent diameter. The predicted values are shown together with their 95\% prediction intervals in @fig-predictionintervals.
+
+The prediction intervals account not only for uncertainty in the fitted regression line, but also for the remaining patient-to-patient variation around that line. Therefore, they are wider than confidence intervals for the mean response.
+
+![Predicted post-PCI minimal stent diameter and 95\% prediction intervals from the final reduced model. The shaded region represents the uncertainty associated with predicting individual observations.](10_prediction_intervals.png){#fig-predictionintervals fig-cap="Predicted post-PCI minimal stent diameter and 95\% prediction intervals from the final reduced model." width=90%}
+
+# Discussion
+
+This analysis examined which patient, lesion, and procedural characteristics were associated with post-PCI minimal stent diameter. The results consistently identified proximal and distal stent diameter as the most useful predictors. Distal stent diameter had the stronger estimated association with minimal stent diameter.
+
+LASSO was helpful because it reduced the original set of seven predictors to two predictors. The same two variables were selected using both $\lambda_{\min}$ and $\lambda_{1se}$. The reduced model also had a lower AIC and better cross-validation performance than the full model. These results support choosing the reduced model for this analysis.
+
+The findings are reasonable because the dimensions of the implanted stent are directly related to the final diameter measured after PCI. The other variables may still be clinically important, but they did not provide enough additional predictive information after proximal and distal stent diameter were included in the model.
+
+Observation 68 had a major effect on the initial model because its reported minimal stent diameter was 0.04 mm. This value should be checked against the original dataset. If it is confirmed to be a data-entry or measurement error, excluding it is appropriate. If it is a genuine measurement, the analysis should report both the original and sensitivity-analysis results.
+
+There are several limitations to this analysis. First, the dataset represents a specific patient group and may not generalize to all PCI patients. Second, complete-case analysis reduced the sample from 244 records to 84 observations. Third, the analysis is observational, so the estimated relationships should not be interpreted as causal effects. Finally, although cross-validation was used to evaluate predictive performance, individual predictions may still have substantial uncertainty.
+
+A future analysis could use a larger dataset with fewer missing values and additional clinical variables. It could also examine nonlinear relationships or interactions between stent dimensions and lesion characteristics. Repeated measurements from multiple lesions or multiple time points could provide more information about how stent expansion changes over time.
+
+# Conclusion
+
+Multiple linear regression and LASSO regression were used to examine predictors of post-PCI minimal stent diameter. After examining influential observations, regression diagnostics, multicollinearity, model fit, and predictive performance, the reduced model containing proximal and distal stent diameter was selected.
+
+The final model explained 88.3\% of the observed variation in minimal stent diameter. In ten-fold cross-validation, it achieved an RMSE of 0.181 mm, an MAE of 0.144 mm, and an average $R^2$ of 0.790.
+
+Overall, the results suggest that proximal and distal stent dimensions, particularly distal stent diameter, are important predictors of post-PCI minimal stent diameter in this dataset.
+
+# Reproducible Workflow
+
+The project repository contains the report source file, R analysis code, figures, results, and README file. The raw dataset is not included in the repository. It can be obtained from the Dryad repository using the DOI listed in the Data section.
+
+The repository is available at:
+
+<https://github.com/DeviKamakshi/math261-project-2-post-pci>
+
+# Use of Generative AI
+
+ChatGPT was used to help organize the R analysis, explain regression concepts, identify errors in the R code, suggest relevant visualizations, and improve the structure of the report. I reviewed, modified, and ran the code myself and checked that the reported results matched my own R output. The final interpretation and conclusions were based on my analysis of the dataset.
+
+# References
+
+Fonseca, F., and Izar, M. C. (2025). *Data from: CMR study comparing antiplatelet therapies in STEMI patients*. Dryad. <https://doi.org/10.5061/dryad.8pk0p2p1v>
+
+R Core Team. (2024). *R: A language and environment for statistical computing*. R Foundation for Statistical Computing, Vienna, Austria.
+
+Friedman, J., Hastie, T., and Tibshirani, R. (2010). Regularization paths for generalized linear models via coordinate descent. *Journal of Statistical Software*, 33(1), 1--22.
+
+Fox, J., and Weisberg, S. (2019). *An R Companion to Applied Regression*. Sage Publications.
