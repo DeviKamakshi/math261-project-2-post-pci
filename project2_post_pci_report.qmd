@@ -132,11 +132,11 @@ The analysis used a significance level of 0.05. These tests describe association
 
 The regression assumptions were examined using standard diagnostic plots. The residuals-versus-fitted plot was used to examine whether a linear relationship was reasonable. The Q-Q plot was used to assess whether the residuals were approximately normally distributed. The scale-location plot was used to examine whether the residual variance was reasonably constant. The residuals-versus-leverage plot was used to identify observations that combined unusual predictor values with large residuals.
 
-![Diagnostic plots for the initial full regression model. Observation 68 has a particularly large negative residual, and the Q-Q and leverage plots indicate that it may strongly affect the fitted model.](03_initial_full_model_diagnostics.png){#fig-initial-diagnostics fig-cap="Diagnostic plots for the initial full regression model." width=100%}
+![Diagnostic plots for the initial full regression model. Observation 68 has a particularly large negative residual, and the Q-Q and leverage plots indicate that it may strongly affect the fitted model.](figures/03_initial_full_model_diagnostics.png){#fig-initial-diagnostics fig-cap="Diagnostic plots for the initial full regression model." width=100%}
 
 Cook's distance was used to measure how strongly individual observations affected the fitted regression model. Observation 68 had the largest Cook's distance. Its reported minimal stent diameter was 0.04 mm, while its proximal and distal stent diameters were 3.66 mm and 2.65 mm.
 
-![Cook's distance for the initial full model. The dashed line represents the reference value $4/n$. Observation 68 has the largest Cook's distance and is substantially more influential than the other observations.](09_cooks_distance.png){#fig-cooks fig-cap="Cook's distance for the initial full model." width=90%}
+![Cook's distance for the initial full model. The dashed line represents the reference value $4/n$. Observation 68 has the largest Cook's distance and is substantially more influential than the other observations.](figures/09_cooks_distance.png){#fig-cooks fig-cap="Cook's distance for the initial full model." width=90%}
 
 Since the response value for observation 68 was highly unusual compared with the other observations, a sensitivity analysis was performed by refitting the model without it. The value should be checked against the original data file before making a final decision about its exclusion.
 
@@ -156,7 +156,7 @@ $$
 
 The penalty shrinks coefficients toward zero and can set some coefficients exactly equal to zero. Ten-fold cross-validation was used to select the penalty parameter. Both $\lambda_{\min}$, which produced the smallest cross-validation error, and $\lambda_{1se}$, which favored a simpler model, were examined.
 
-![Ten-fold cross-validation error for the LASSO model. The vertical dashed lines show the penalty values selected by the minimum-error rule and the one-standard-error rule. Both choices selected proximal and distal stent diameter.](05_lasso_cross_validation.png){#fig-lasso fig-cap="Ten-fold cross-validation error for the LASSO model." width=90%}
+![Ten-fold cross-validation error for the LASSO model. The vertical dashed lines show the penalty values selected by the minimum-error rule and the one-standard-error rule. Both choices selected proximal and distal stent diameter.](figures/05_lasso_cross_validation.png){#fig-lasso fig-cap="Ten-fold cross-validation error for the LASSO model." width=90%}
 
 After LASSO selected the predictors, an ordinary least squares model was fitted using those predictors. This allowed the final coefficients to be interpreted using standard regression output.
 
@@ -201,7 +201,7 @@ The distribution of minimal stent diameter was concentrated mostly between appro
 
 The scatterplots showed positive relationships between minimal stent diameter and both proximal and distal stent diameter.
 
-![Relationships between post-PCI minimal stent diameter and proximal and distal stent diameter. The fitted lines show positive associations for both predictors, with a stronger relationship for distal stent diameter.](02_stent_diameter_relationships.png){#fig-relationships fig-cap="Relationships between post-PCI minimal stent diameter and proximal and distal stent diameter." width=95%}
+![Relationships between post-PCI minimal stent diameter and proximal and distal stent diameter. The fitted lines show positive associations for both predictors, with a stronger relationship for distal stent diameter.](figures/02_stent_diameter_relationships.png){#fig-relationships fig-cap="Relationships between post-PCI minimal stent diameter and proximal and distal stent diameter." width=95%}
 
 ## Initial Full Model
 
@@ -223,7 +223,7 @@ The diagnostic plots for the final reduced model showed that the residuals were 
 
 The Q-Q plot showed some deviations in the tails, particularly for a few observations with relatively large residuals. However, most of the residuals followed the diagonal reasonably well. The residual-versus-leverage plot also showed a few observations that deserved attention, but none had the same level of influence as observation 68 in the initial model.
 
-![Diagnostic plots for the final reduced regression model. The residuals are generally centered around zero, the spread is reasonably stable, and most points follow the Q-Q reference line. A few observations still show deviations in the tails.](04_final_full_model_diagnostics.png){#fig-final-diagnostics fig-cap="Diagnostic plots for the final reduced regression model." width=100%}
+![Diagnostic plots for the final reduced regression model. The residuals are generally centered around zero, the spread is reasonably stable, and most points follow the Q-Q reference line. A few observations still show deviations in the tails.](figures/04_final_full_model_diagnostics.png){#fig-final-diagnostics fig-cap="Diagnostic plots for the final reduced regression model." width=100%}
 
 Overall, the linearity, constant-variance, and approximate-normality assumptions appeared reasonably acceptable for the final model.
 
@@ -279,9 +279,9 @@ The models were also compared using ten-fold cross-validation.
 
 The reduced model performed better on all three cross-validation measures. It had a lower RMSE and MAE and a higher cross-validated $R^2$. Therefore, the simpler model not only used fewer predictors but also performed better when predicting observations not used to fit each model.
 
-![Observed versus fitted post-PCI minimal stent diameter from the final reduced model. The dashed line represents perfect agreement between observed and fitted values.](07_observed_vs_fitted.png){#fig-fitted fig-cap="Observed versus fitted post-PCI minimal stent diameter from the final reduced model." width=85%}
+![Observed versus fitted post-PCI minimal stent diameter from the final reduced model. The dashed line represents perfect agreement between observed and fitted values.](figures/07_observed_vs_fitted.png){#fig-fitted fig-cap="Observed versus fitted post-PCI minimal stent diameter from the final reduced model." width=85%}
 
-![Cross-validated predictions from the full and reduced models. Points closer to the dashed 45-degree line indicate more accurate predictions.](08_cross_validated_predictions.png){#fig-crossvalidation fig-cap="Cross-validated predictions from the full and reduced models." width=90%}
+![Cross-validated predictions from the full and reduced models. Points closer to the dashed 45-degree line indicate more accurate predictions.](figures/08_cross_validated_predictions.png){#fig-crossvalidation fig-cap="Cross-validated predictions from the full and reduced models." width=90%}
 
 ## Prediction Intervals
 
@@ -289,7 +289,7 @@ Prediction intervals were calculated for the final reduced model to show the unc
 
 The prediction intervals account not only for uncertainty in the fitted regression line, but also for the remaining patient-to-patient variation around that line. Therefore, they are wider than confidence intervals for the mean response.
 
-![Predicted post-PCI minimal stent diameter and 95\% prediction intervals from the final reduced model. The shaded region represents the uncertainty associated with predicting individual observations.](10_prediction_intervals.png){#fig-predictionintervals fig-cap="Predicted post-PCI minimal stent diameter and 95\% prediction intervals from the final reduced model." width=90%}
+![Predicted post-PCI minimal stent diameter and 95\% prediction intervals from the final reduced model. The shaded region represents the uncertainty associated with predicting individual observations.](figures/10_prediction_intervals.png){#fig-predictionintervals fig-cap="Predicted post-PCI minimal stent diameter and 95\% prediction intervals from the final reduced model." width=90%}
 
 # Discussion
 

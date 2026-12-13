@@ -46,14 +46,15 @@ math261-project-2-post-pci/
 ├── project2_post_pci_report.qmd
 ├── project2_post_pci_report.pdf
 ├── README.md
-├── 02_stent_diameter_relationships.png
-├── 03_initial_full_model_diagnostics.png
-├── 04_final_full_model_diagnostics.png
-├── 05_lasso_cross_validation.png
-├── 07_observed_vs_fitted.png
-├── 08_cross_validated_predictions.png
-├── 09_cooks_distance.png
-└── 10_prediction_intervals.png
+├── figures/
+│   ├── 02_stent_diameter_relationships.png
+│   ├── 03_initial_full_model_diagnostics.png
+│   ├── 04_final_full_model_diagnostics.png
+│   ├── 05_lasso_cross_validation.png
+│   ├── 07_observed_vs_fitted.png
+│   ├── 08_cross_validated_predictions.png
+│   ├── 09_cooks_distance.png
+│   └── 10_prediction_intervals.png
 ```
 
 The removed screenshots of R console output are not included in the repository. The missing-value results and final-model results are presented as formatted tables and written explanations in the report.
