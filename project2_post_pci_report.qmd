@@ -90,7 +90,7 @@ An independent PCI dataset from another hospital or patient population would be 
 
 # Methods
 
-All analyses were performed in R (R Core Team, 2024). The main packages used were `readxl` for data import, `tidyverse` for data preparation and visualization, `car` for variance inflation factors, `glmnet` for LASSO regression, `rsample` for cross-validation, and `broom` for organizing regression results. LASSO followed the approach described by Friedman, Hastie, and Tibshirani (2010), and regression diagnostics followed Fox and Weisberg (2019).
+All analyses were performed in R (R Core Team, 2026). The main packages used were `readxl` for data import, `tidyverse` for data preparation and visualization, `car` for variance inflation factors, `glmnet` for LASSO regression, `rsample` for cross-validation, and `broom` for organizing regression results. LASSO followed the approach described by Friedman, Hastie, and Tibshirani (2010), and regression diagnostics followed Fox and Weisberg (2019).
 
 ## Multiple Linear Regression
 
@@ -301,7 +301,7 @@ ChatGPT was used as a support tool during this project to help clarify statistic
 
 Fonseca, F., and Izar, M. C. (2025). *Data from: CMR study comparing antiplatelet therapies in STEMI patients*. Dryad. <https://doi.org/10.5061/dryad.8pk0p2p1v>
 
-R Core Team. (2024). *R: A language and environment for statistical computing*. R Foundation for Statistical Computing, Vienna, Austria.
+R Core Team. (2026). *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing, Vienna, Austria. <https://www.R-project.org/>
 
 Friedman, J., Hastie, T., and Tibshirani, R. (2010). Regularization paths for generalized linear models via coordinate descent. *Journal of Statistical Software*, 33(1), 1--22.
 
