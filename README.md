@@ -73,10 +73,6 @@ One complete-case observation had a reported minimal stent diameter of 0.04 mm a
 
 ```text
 .
-## Repository Structure
-
-```text
-.
 ├── README.md
 ├── Project_2_proposal.pdf
 ├── project2_post_pci_report.qmd
