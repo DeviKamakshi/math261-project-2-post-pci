@@ -73,27 +73,26 @@ One complete-case observation had a reported minimal stent diameter of 0.04 mm a
 
 ```text
 .
+## Repository Structure
+
+```text
+.
 ├── README.md
+├── Project_2_proposal.pdf
 ├── project2_post_pci_report.qmd
 ├── project2_post_pci_report.pdf
 ├── project2_post_pci_analysis.R
-├── figures/
-│   ├── 01_response_distribution.png
-│   ├── 02_full_model_diagnostics.png
-│   ├── 03_cooks_distance.png
-│   ├── 04_lasso_cross_validation.png
-│   ├── 05_final_model_diagnostics.png
-│   ├── 06_stent_diameter_relationships.png
-│   ├── 07_observed_vs_fitted.png
-│   ├── 08_final_model_coefficients.png
-│   ├── 09_cross_validated_predictions.png
-│   └── 10_prediction_intervals.png
-└── results/
-    ├── final_model_coefficients.csv
-    ├── model_comparison.csv
-    ├── cross_validation_results.csv
-    ├── sensitivity_analysis.csv
-    └── full_model_vif.csv
+└── figures/
+    ├── 01_response_distribution.png
+    ├── 02_full_model_diagnostics.png
+    ├── 03_cooks_distance.png
+    ├── 04_lasso_cross_validation.png
+    ├── 05_final_model_diagnostics.png
+    ├── 06_stent_diameter_relationships.png
+    ├── 07_observed_vs_fitted.png
+    ├── 08_final_model_coefficients.png
+    ├── 09_cross_validated_predictions.png
+    └── 10_prediction_intervals.png
 ```
 
 ## Reproducing the Analysis
